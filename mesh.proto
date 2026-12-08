@@ -259,3 +259,83 @@ message AnimationSnapshot {
   repeated AnimationState states = 5;
   repeated AnimationCommand pending = 6;
 }
+
+// Independent capability/versioned channel; existing heartbeat layouts stay unchanged.
+// Metric IDs/units are defined in firmware diagnostics/hooks.hpp (unknown IDs are ignored).
+message DiagnosticMetric { uint32 id = 1; uint64 value = 2; }
+message DiagnosticEvent {
+  uint64 uptime_ms = 1; uint32 sequence = 2; uint32 id = 3;
+  uint32 subsystem = 4; uint32 severity = 5; uint32 arg0 = 6; uint32 arg1 = 7;
+}
+message DiagnosticTask {
+  uint32 id = 1; uint32 mode = 2; uint64 progress_age_ms = 3;
+  uint64 deadline_remaining_ms = 4; uint64 completed = 5; optional uint32 stack_bytes = 6;
+}
+message DiagnosticDriver {
+  uint32 id = 1; uint64 started = 2; uint64 completed = 3; uint64 timeouts = 4;
+  uint64 recovered = 5; uint64 failed = 6; uint64 last_age_ms = 7;
+  bool in_flight = 8; uint32 error = 9;
+  optional uint64 errors = 10;
+}
+message DiagnosticPrevious {
+  uint64 boot_id = 1; uint64 uptime_ms = 2; uint32 application_reason = 3;
+  enum PowerState { POWER_UNKNOWN = 0; POWER_ACTIVE = 1; POWER_STANDBY = 2; POWER_TRANSITIONING = 3; }
+  enum MatrixState { MATRIX_UNKNOWN = 0; MATRIX_INPUT = 1; MATRIX_TRANSFER = 2; MATRIX_PLAYBACK = 3; MATRIX_COMPLETED = 4; }
+  enum RadioState { RADIO_UNKNOWN = 0; RADIO_ACTIVE = 1; RADIO_STANDBY = 2; RADIO_FAILED = 3; }
+  uint32 rtc_boot_count = 4; uint32 restart_streak = 5; PowerState power_state = 6;
+  uint32 heap_free = 7; uint32 heap_largest = 8; uint32 heap_min = 9;
+  repeated DiagnosticEvent events = 10;
+  uint64 matrix_progress_age_ms = 11; uint64 mesh_progress_age_ms = 12;
+  uint32 checkpoint_interval_ms = 13;
+  string firmware_version = 14; string build_id = 15;
+  uint32 heap_valid_mask = 16; // bit0 free, bit1 minimum, bit2 largest
+  uint32 task_valid_mask = 17; // task IDs: matrix=0, mesh_rx=1, RMT=2
+  MatrixState matrix_state = 18; RadioState radio_state = 19;
+}
+message DiagnosticAggregation {
+  uint32 id = 1; uint64 first_ms = 2; uint64 last_ms = 3; uint64 count = 4;
+  uint32 arg0 = 5; uint32 arg1 = 6;
+}
+message DiagnosticSnapshot {
+  uint32 schema_version = 1; uint64 boot_id = 2; uint64 uptime_ms = 3;
+  string firmware_version = 4; string build_id = 5; uint32 reset_reason = 6;
+  uint32 power_state = 7; bool master = 8;
+  repeated DiagnosticMetric metrics = 9; repeated DiagnosticTask tasks = 10;
+  repeated DiagnosticDriver drivers = 11; optional DiagnosticPrevious previous = 12;
+  uint64 dropped_events = 13; uint32 first_event_sequence = 14; uint32 next_event_sequence = 15;
+  repeated DiagnosticAggregation aggregates = 16;
+  uint32 incident_sequence = 17; // History identity, not meaningful on ordinary snapshots.
+  optional uint64 incident_id = 18; // Stable across retries/resets, including unknown previous boot.
+}
+message DiagnosticEvents {
+  uint64 boot_id = 1; repeated DiagnosticEvent events = 2;
+  uint32 next_cursor = 3; bool complete = 4; uint64 dropped = 5;
+}
+message DiagnosticHistory {
+  uint32 persistent_status = 1; repeated DiagnosticSnapshot incidents = 2;
+  uint32 next_cursor = 3; bool complete = 4;
+}
+message DiagnosticPeer {
+  bytes node_mac = 1;
+  optional uint64 heartbeat_received = 2; optional uint64 heartbeat_age_ms = 3;
+  optional uint64 ack_count = 4; optional uint64 ack_age_ms = 5;
+  optional uint32 playback_state = 6; optional uint32 transfer_state = 7;
+  optional uint32 transfer_error = 8; optional uint64 boot_id = 9;
+  optional uint64 session = 10; optional uint64 recovery_count = 11;
+}
+message DiagnosticPeers {
+  repeated DiagnosticPeer peers = 1; uint32 next_cursor = 2; bool complete = 3;
+}
+message DiagnosticRequest {
+  // Kept <=20 encoded bytes for MTU 23: id<=16383, mac6, op<=7, uint32 cursor.
+  uint32 request_id = 1; bytes node_mac = 2;
+  enum Operation { SUMMARY = 0; FULL = 1; EVENTS = 2; HISTORY = 3; CLEAR_HISTORY = 4; CHUNK = 5; PEERS = 6; PREVIOUS_SUMMARY = 7; }
+  Operation operation = 3; uint32 cursor = 4;
+}
+message DiagnosticResponse {
+  uint32 request_id = 1;
+  enum Status { OK = 0; PENDING = 1; UNSUPPORTED = 2; OFFLINE = 3; BUSY = 4;
+                INVALID = 5; EXPIRED = 6; STORAGE_ERROR = 7; }
+  Status status = 2; bytes data = 3; uint32 offset = 4; uint32 total = 5;
+  bool complete = 6; uint64 cache_age_ms = 7; bool cached = 8;
+}

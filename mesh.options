@@ -56,3 +56,18 @@ mesh_interop.AnimationDefinitions.gpio_inputs max_count:32
 mesh_interop.AnimationDefinitions.output_mappings max_count:12
 mesh_interop.AnimationSnapshot.states max_count:32
 mesh_interop.AnimationSnapshot.pending max_count:64
+mesh_interop.DiagnosticSnapshot.firmware_version max_size:32
+mesh_interop.DiagnosticSnapshot.build_id max_size:32
+mesh_interop.DiagnosticSnapshot.metrics max_count:63
+mesh_interop.DiagnosticSnapshot.tasks max_count:3
+mesh_interop.DiagnosticSnapshot.drivers max_count:6
+mesh_interop.DiagnosticPrevious.events max_count:8
+mesh_interop.DiagnosticPrevious.firmware_version max_size:32
+mesh_interop.DiagnosticPrevious.build_id max_size:32
+mesh_interop.DiagnosticSnapshot.aggregates max_count:8
+mesh_interop.DiagnosticEvents.events max_count:8
+mesh_interop.DiagnosticHistory.incidents max_count:1
+mesh_interop.DiagnosticRequest.node_mac max_size:6 fixed_length:true
+mesh_interop.DiagnosticResponse.data max_size:192
+mesh_interop.DiagnosticPeer.node_mac max_size:6 fixed_length:true
+mesh_interop.DiagnosticPeers.peers max_count:1
