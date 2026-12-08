@@ -21,6 +21,7 @@ mesh_interop.MatrixInputNode.node_mac max_size:6 fixed_length:true
 mesh_interop.MatrixInputNode.firmware_version max_size:32
 mesh_interop.MatrixDocument.master_firmware_version max_size:32
 mesh_interop.MatrixInputNode.gpios max_count:40
+mesh_interop.MatrixInputNode.gpio_labels max_count:32
 mesh_interop.MatrixDocument.config max_size:16384
 mesh_interop.MatrixDocument.master_mac max_size:6 fixed_length:true
 mesh_interop.MatrixDocument.nodes max_count:17

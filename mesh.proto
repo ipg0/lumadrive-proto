@@ -159,10 +159,14 @@ message MatrixUpdate {
   repeated MatrixMode modes = 7; uint32 active_mode_id = 8;
   repeated SignalGenerator signals = 9;
 }
+message MatrixGpioLabel {
+  uint32 gpio = 1; uint32 display_number = 2; // Presentation only; rules still use ESP32 GPIO.
+}
 message MatrixInputNode {
   bytes node_mac = 1; repeated uint32 gpios = 2;
   bool known = 3; bool online = 4;
   string firmware_version = 5; // empty until the node reports its version
+  repeated MatrixGpioLabel gpio_labels = 6; // Missing mapping: display the physical GPIO number.
 }
 message MatrixDocument {
   bytes config = 1; // canonical MatrixConfig bytes, at most 16 KiB
