@@ -19,7 +19,7 @@ enum MatrixDriver {
   DRIVER_3 = 3; DRIVER_4 = 4; DRIVER_5 = 5; DRIVER_6 = 6;
 }
 enum MatrixDriverKind { KIND_UNSPECIFIED = 0; LED_STRIP = 1; RGB_LED_MODULE = 2; }
-// Physical locations, ordered continuously from rear left around to rear right.
+// Legacy IDs 1..20 follow the perimeter; appended locations have explicit app order.
 enum CarPosition {
   POSITION_UNSPECIFIED = 0;
   REAR_LEFT_DOOR = 1; REAR_LEFT_POCKET = 2; REAR_LEFT_HANDLE = 3;
@@ -30,6 +30,10 @@ enum CarPosition {
   FRONT_RIGHT_HANDLE = 14; FRONT_RIGHT_POCKET = 15; FRONT_RIGHT_DOOR = 16;
   REAR_RIGHT_FOOTWELL = 17;
   REAR_RIGHT_HANDLE = 18; REAR_RIGHT_POCKET = 19; REAR_RIGHT_DOOR = 20;
+  // One strip: dash left -> around the console -> dash right.
+  // Appended for wire compatibility; spatial order is between DASH_LEFT/RIGHT.
+  CONSOLE_CONTOUR = 21;
+  DASH_FULL = 22; // One strip across the full dashboard, left to right.
 }
 enum MatrixInterpolation { LINEAR = 0; STEP = 1; SMOOTH = 2; }
 message MatrixColor {
